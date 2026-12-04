@@ -1,10 +1,11 @@
 /**
- * Idle detection for the screensaver. Any pointer, key, wheel or touch
- * activity resets the countdown; `onIdle` fires once the window has been
+ * Idle detection for the screensaver. Any pointer, key, wheel, touch or
+ * focus activity resets the countdown; `onIdle` fires once the window has been
  * quiet for `timeoutMs`, and `onActive` on the first activity after that.
  */
 
-const ACTIVITY_EVENTS = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"] as const;
+// `focusin` too: a screen reader moves focus without pointer or key events.
+const ACTIVITY_EVENTS = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "focusin"] as const;
 
 export interface IdleOptions {
   timeoutMs: number;

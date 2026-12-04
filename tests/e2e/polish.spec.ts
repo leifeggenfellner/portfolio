@@ -57,3 +57,37 @@ test.describe("screensaver", () => {
     await expect(page.locator("[data-screensaver]")).toHaveCount(0);
   });
 });
+
+test.describe("lock screen", () => {
+  test.beforeEach(async ({ page, isMobile }) => {
+    test.skip(!isMobile, "only phones get the lock screen");
+    await page.clock.install();
+  });
+
+  test(
+    "locks a phone after the idle delay, and the unlocking tap goes no further",
+    { tag: ["@mobile"] },
+    async ({ page }) => {
+      await openDesktop(page, { settings: { screensaver: "1" } });
+      const url = page.url();
+      // Margin as above: the installed clock still runs between steps.
+      await page.clock.fastForward("00:50");
+      await expect(page.locator("[data-lock-screen]")).toHaveCount(0);
+      await page.clock.fastForward("00:11");
+      const lock = page.locator("[data-lock-screen]");
+      await expect(lock).toBeVisible();
+      await expect(lock.locator("[data-lock-time]")).toHaveText(/\d/);
+      await expect(page.locator("[data-screensaver]")).toHaveCount(0);
+
+      // Tap where a desktop icon (a link) sits: the tap unlocks and nothing else.
+      const icon = page.locator("[data-app-id]").first();
+      const box = await icon.boundingBox();
+      if (!box) throw new Error("no desktop icon to tap");
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await page.clock.runFor(1000);
+      await expect(lock).toHaveCount(0);
+      expect(page.url()).toBe(url);
+      await expect(page.locator("[data-window-id]")).toHaveCount(0);
+    },
+  );
+});
