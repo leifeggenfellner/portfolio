@@ -32,6 +32,8 @@ test.describe("screensaver", () => {
     await expect(page.locator("[data-screensaver]")).toHaveCount(0);
     await page.clock.fastForward("00:02");
     await expect(page.locator("[data-screensaver]")).toBeVisible();
+    // Styled, not just present: its CSS once went missing from the build unnoticed.
+    await expect(page.locator("[data-screensaver]")).toHaveCSS("position", "fixed");
 
     // Escape would close the focused window; the wake key must be swallowed.
     await page.keyboard.press("Escape");
