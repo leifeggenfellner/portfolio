@@ -121,6 +121,8 @@
   }
 
   onMount(() => {
+    // The server rendered the page's window at its px default; now the font size is known.
+    if (windows.activeId) launcher.settleInitial(windows.activeId);
     settings.hydrate();
     settingsReady = true;
     helpNoteOpen = !isHelpNoteDismissed();
