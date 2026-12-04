@@ -28,10 +28,14 @@ test.describe("screensaver", () => {
   test("starts after the idle delay and wakes on a key without passing it on", async ({ page }) => {
     await openDesktop(page, { settings: { screensaver: "1" } });
     const win = await openApp(page, "minigame");
-    await page.clock.fastForward("00:59");
+    // The installed clock still runs at real speed between steps, so leave a
+    // margin: 59 s plus a slow second of real time already reached the minute.
+    await page.clock.fastForward("00:50");
     await expect(page.locator("[data-screensaver]")).toHaveCount(0);
-    await page.clock.fastForward("00:02");
+    await page.clock.fastForward("00:11");
     await expect(page.locator("[data-screensaver]")).toBeVisible();
+    // Styled, not just present: its CSS once went missing from the build unnoticed.
+    await expect(page.locator("[data-screensaver]")).toHaveCSS("position", "fixed");
 
     // Escape would close the focused window; the wake key must be swallowed.
     await page.keyboard.press("Escape");
@@ -49,6 +53,57 @@ test.describe("screensaver", () => {
     await terminal.getByRole("textbox").fill("");
     await page.clock.fastForward("01:01");
     await expect(page.locator("[data-screensaver]")).toBeVisible();
+  });
+
+  // The clock is fake until here, which also holds animation frames; let real
+  // time run once the screensaver is up so the 3D scene can load and draw.
+  async function idleIntoScreensaver(page: Page) {
+    await openDesktop(page, { settings: { screensaver: "1" } });
+    await page.clock.fastForward("01:01");
+    await page.clock.resume();
+    const saver = page.locator("[data-screensaver]");
+    await expect(saver).toBeVisible();
+    return saver;
+  }
+
+  // CI's Chromium renders WebGL on SwiftShader. Some local builds can't
+  // (Nix's Chromium among them); skip there, never on CI.
+  async function skipWithoutWebGL(page: Page) {
+    await page.goto("/404");
+    const gl = await page.evaluate(() => document.createElement("canvas").getContext("webgl2") !== null);
+    test.skip(!gl && !process.env.CI, "no WebGL in this local browser");
+  }
+
+  test("drives the 3D highway, and wakes from it", async ({ page }) => {
+    await skipWithoutWebGL(page);
+    const saver = await idleIntoScreensaver(page);
+    await expect(saver).toHaveAttribute("data-screensaver-scene", "drive", { timeout: 15_000 });
+    await expect(saver.locator("canvas")).toHaveCount(2);
+    await page.keyboard.press("Space");
+    await expect(saver).toHaveCount(0);
+  });
+
+  test("shows a still frame of the highway under reduced motion", async ({ page }) => {
+    await skipWithoutWebGL(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const saver = await idleIntoScreensaver(page);
+    await expect(saver).toHaveAttribute("data-screensaver-scene", "still", { timeout: 15_000 });
+  });
+
+  test("keeps the 2D screensaver when WebGL is missing", async ({ page }) => {
+    await page.addInitScript(() => {
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      // @ts-expect-error -- the overloads can't be restated; this only refuses WebGL
+      HTMLCanvasElement.prototype.getContext = function (type: string, ...rest: unknown[]) {
+        return type.startsWith("webgl") ? null : getContext.call(this, type, ...rest);
+      };
+    });
+    const saver = await idleIntoScreensaver(page);
+    await expect(saver.locator(".horizon-canvas")).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expect(saver).toHaveAttribute("data-screensaver-scene", "2d");
+    await page.keyboard.press("Space");
+    await expect(saver).toHaveCount(0);
   });
 
   test("never starts when set to Never", async ({ page }) => {

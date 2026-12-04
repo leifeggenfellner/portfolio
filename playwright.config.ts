@@ -36,7 +36,13 @@ export default defineConfig({
     // Every flow runs on Chromium. The other projects run only the flows that
     // behave differently there, tagged in the specs: WebKit's focus and
     // motion, phone layout and touch, and reduced motion.
-    { name: "chromium-desktop", testIgnore: /visual\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
+    // SwiftShader gives headless Chromium software WebGL for the 3D screensaver;
+    // recent Chromium only falls back to it when allowed.
+    {
+      name: "chromium-desktop",
+      testIgnore: /visual\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"], launchOptions: { args: ["--enable-unsafe-swiftshader"] } },
+    },
     // Headless WebKit starves timers and animation frames when many instances
     // share the CPU, which made its tests flaky under full parallel load.
     { name: "webkit-desktop", grep: /@webkit/, use: { ...devices["Desktop Safari"] }, workers: 2 },
