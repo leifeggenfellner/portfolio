@@ -78,9 +78,11 @@ export class WindowManager {
   /** Window ids, bottom to top. */
   #stack = $state<string[]>([]);
   #announce: Announce;
+  #cue: (cue: "open" | "close") => void;
 
-  constructor(announce: Announce = () => {}) {
+  constructor(announce: Announce = () => {}, cue: (cue: "open" | "close") => void = () => {}) {
     this.#announce = announce;
+    this.#cue = cue;
   }
 
   /** The last element focused inside each window's body, to give focus back to. */
@@ -130,13 +132,17 @@ export class WindowManager {
     if (!existing) {
       this.windows.push(new AppWindow(init));
       this.#announce(`${init.title} opened`);
+      this.#cue("open");
     } else if (init.args) existing.args = init.args;
     this.focus(init.id);
   }
 
   close(id: string): void {
     const win = this.get(id);
-    if (win) this.#announce(`${win.title} closed`);
+    if (win) {
+      this.#announce(`${win.title} closed`);
+      this.#cue("close");
+    }
     this.windows = this.windows.filter((w) => w.id !== id);
     this.#stack = this.#stack.filter((x) => x !== id);
     this.#focusMemory.delete(id);

@@ -40,7 +40,7 @@ Every page is server-rendered; app pages are the desktop with that window open.
 - `/posts/` and each published post — documents
 - `/rss.xml`, `/sitemap-index.xml`, `/robots.txt`
 
-## Settings (8)
+## Settings (9)
 
 From `SETTINGS_SCHEMA` in `src/lib/settings.ts`.
 
@@ -54,6 +54,7 @@ From `SETTINGS_SCHEMA` in `src/lib/settings.ts`.
 | `iconSize`       | Icon size                         | small, medium, large       | medium  | `data-icon-size`  |
 | `restoreSession` | Reopen windows from my last visit | on, off                    | off     | —                 |
 | `screensaver`    | Screensaver                       | never, 1, 3, 10            | 3       | —                 |
+| `sounds`         | Sounds                            | off, quiet, medium, loud   | off     | —                 |
 
 ## Shortcuts
 
