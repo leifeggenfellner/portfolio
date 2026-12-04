@@ -63,6 +63,9 @@
   });
 </script>
 
-{#if shown}
+<!-- Keep the `on` prop in the condition: on the server `shown` is a constant
+     false (effects don't run there), and a branch that is always false is
+     tree-shaken from the server build, taking the screensaver's CSS with it. -->
+{#if on || shown}
   <Screensaver {leaving} />
 {/if}
