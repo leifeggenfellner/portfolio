@@ -3,7 +3,7 @@
  * doesn't download Minesweeper), fits the window to the screen and hands it
  * to the window manager.
  */
-import { fitWindowToViewport, snapBox } from "@lib/window-bounds";
+import { fitWindowToViewport, scaleWindowBox, snapBox } from "@lib/window-bounds";
 import { loadedAppComponent } from "./app-components";
 import type { SessionWindow } from "./session";
 import type { Viewport } from "./viewport.svelte";
@@ -57,13 +57,7 @@ export class Launcher {
     if (!app) return false;
     if (origin) this.setOrigin(app.id, origin);
     if (!(await this.#load(app.id, app.load))) return false;
-    // Read the screen live: a resize event may not have landed yet.
-    const box = this.#viewport.mobile
-      ? app.defaults
-      : fitWindowToViewport(app.defaults, {
-          width: window.innerWidth,
-          height: window.innerHeight - this.#viewport.taskbarHeight,
-        });
+    const box = this.#viewport.mobile ? app.defaults : this.#fittedDefaults(app);
     this.#windows.open({
       id: app.id,
       appId: app.id,
@@ -90,6 +84,30 @@ export class Launcher {
       icon: app.icon,
       box: app.defaults,
       args: this.#parse(app, args),
+    });
+  }
+
+  /**
+   * After hydration, give the page's own window the size `open` would have
+   * given it: grown for the root font size and fitted to the screen. Left
+   * alone if it has already been moved or resized.
+   */
+  settleInitial(appId: string): void {
+    const app = this.app(appId);
+    const win = this.#windows.get(appId);
+    if (!app || !win || this.#viewport.mobile || win.layout.kind !== "floating") return;
+    const { x, y, w, h } = win.box;
+    const d = app.defaults;
+    if (x !== d.x || y !== d.y || w !== d.w || h !== d.h) return;
+    this.#windows.arrange(appId, { box: this.#fittedDefaults(app), layout: win.layout, minimized: win.minimized });
+  }
+
+  // Read the screen and font size live: a resize event may not have landed yet.
+  #fittedDefaults(app: AppManifest): WindowBox {
+    const rootFontPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return fitWindowToViewport(scaleWindowBox(app.defaults, rootFontPx), {
+      width: window.innerWidth,
+      height: window.innerHeight - this.#viewport.taskbarHeight,
     });
   }
 
