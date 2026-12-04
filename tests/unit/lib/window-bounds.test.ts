@@ -4,6 +4,7 @@ import {
   FIT_MARGIN,
   fitWindowToViewport,
   GRAB_MARGIN,
+  scaleWindowBox,
   SNAP_EDGE_PX,
   snapBox,
   snapZoneAt,
@@ -52,6 +53,19 @@ describe("fitWindowToViewport", () => {
       w: small.width - 2 * FIT_MARGIN,
       h: small.height - 2 * FIT_MARGIN,
     });
+  });
+});
+
+describe("scaleWindowBox", () => {
+  const box = { x: 500, y: 60, w: 300, h: 470 };
+
+  it("grows the size with the root font size and keeps the position", () => {
+    expect(scaleWindowBox(box, 32)).toEqual({ x: 500, y: 60, w: 600, h: 940 });
+  });
+
+  it("never shrinks below the designed size, and ignores an unreadable font size", () => {
+    expect(scaleWindowBox(box, 12)).toEqual(box);
+    expect(scaleWindowBox(box, Number.NaN)).toEqual(box);
   });
 });
 
