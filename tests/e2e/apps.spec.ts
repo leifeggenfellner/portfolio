@@ -254,6 +254,8 @@ test.describe("static apps", () => {});
 for (const theme of ["light", "dark"]) {
   test(`every app window passes axe, contrast included (${theme})`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium-desktop", "one engine is enough for the audit");
+    // Seven windows, each opened, settled and scanned: over the default 30 s on a busy run.
+    test.slow();
     // beforeEach already seeded storage, so set the theme there and reload.
     await page.evaluate((value) => {
       const key = "retro-os:settings";
