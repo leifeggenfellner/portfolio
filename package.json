@@ -43,8 +43,10 @@
     "@astrojs/mdx": "^6.0.1",
     "@astrojs/sitemap": "^3.7.3",
     "@astrojs/svelte": "^8.1.2",
+    "@threlte/core": "8.7.0",
     "astro": "^6.4.2",
     "svelte": "^5.56.0",
+    "three": "0.187.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {
@@ -63,6 +65,7 @@
     "@testing-library/svelte": "^5.3.1",
     "@testing-library/user-event": "^14.5.0",
     "@types/node": "^22.10.0",
+    "@types/three": "0.187.0",
     "@typescript-eslint/eslint-plugin": "^8.18.0",
     "@typescript-eslint/parser": "^8.18.0",
     "@vitest/coverage-v8": "^4.1.7",

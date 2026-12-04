@@ -2,6 +2,8 @@
   import { prefersReducedMotion } from "@lib/motion";
   import { onMount } from "svelte";
   import HorizonCanvas from "./HorizonCanvas.svelte";
+  import OutrunScene from "./OutrunScene.svelte";
+  import type { Component } from "svelte";
 
   // The logo picks up the next colour each time it hits an edge.
   const COLORS = ["var(--magenta)", "var(--cyan)", "var(--accent)", "var(--face-fill)"];
@@ -14,15 +16,55 @@
 
   let { leaving = false }: Props = $props();
 
+  interface SceneProps {
+    still: boolean;
+    onready: () => void;
+    onfail: () => void;
+  }
+
   let logo = $state<HTMLElement>();
   let colorIndex = $state(0);
   let still = $state(false);
+  // The 3D drive, downloaded only now; the 2D screensaver shows until it has
+  // drawn its first frame, and stays if WebGL is missing or fails.
+  let Scene = $state<Component<SceneProps>>();
+  let sceneReady = $state(false);
+
+  function webglAvailable(): boolean {
+    try {
+      const gl = document.createElement("canvas").getContext("webgl2");
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+      return gl !== null;
+    } catch {
+      return false;
+    }
+  }
+
+  function dropScene() {
+    Scene = undefined;
+    sceneReady = false;
+  }
 
   onMount(() => {
-    const el = logo;
-    if (!el) return;
     still = prefersReducedMotion();
-    if (still) return;
+    if (!webglAvailable()) return;
+    let cancelled = false;
+    import("./highway/HighwayScene.svelte")
+      .then((module) => {
+        if (!cancelled) Scene = module.default;
+      })
+      .catch(() => {
+        // Offline or a failed chunk: the 2D screensaver is already up.
+      });
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  // The bouncing logo of the 2D screensaver.
+  $effect(() => {
+    const el = logo;
+    if (!el || still || sceneReady) return;
 
     let x = Math.random() * Math.max(0, window.innerWidth - el.offsetWidth);
     let y = Math.random() * Math.max(0, window.innerHeight * 0.5 - el.offsetHeight);
@@ -52,18 +94,35 @@
       el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       raf = requestAnimationFrame(step);
     });
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.style.transform = "";
+    };
   });
 </script>
 
-<div class={["screensaver", leaving && "crt-power-off"]} data-screensaver aria-hidden="true">
-  <div class="outrun-sky"></div>
-  <HorizonCanvas />
-  <div class="outrun-horizon"></div>
+<div
+  class={["screensaver", sceneReady && "screensaver--drive", leaving && "crt-power-off"]}
+  data-screensaver
+  data-screensaver-scene={sceneReady ? (still ? "still" : "drive") : "2d"}
+  aria-hidden="true"
+>
+  {#if sceneReady}
+    <OutrunScene gradientId="mountain-fade-screensaver" hidden />
+  {:else}
+    <div class="outrun-sky"></div>
+    <HorizonCanvas />
+    <div class="outrun-horizon"></div>
+  {/if}
+  {#if Scene}
+    <div class={["screensaver-scene", sceneReady && "screensaver-scene--ready"]}>
+      <Scene {still} onready={() => (sceneReady = true)} onfail={dropScene} />
+    </div>
+  {/if}
   <p
     bind:this={logo}
-    class={["screensaver-logo font-chrome", still && "screensaver-logo--still"]}
-    style:color={COLORS[colorIndex]}
+    class={["screensaver-logo font-chrome", (still || sceneReady) && "screensaver-logo--still"]}
+    style:color={sceneReady ? "var(--cyan)" : COLORS[colorIndex]}
   >
     RETRO//OS
   </p>
@@ -111,6 +170,23 @@
     transform: translateX(-50%);
   }
 
+  /* Over the drive the logo sits high, clear of the sun and the car. */
+  .screensaver--drive .screensaver-logo--still {
+    top: 8%;
+  }
+
+  .screensaver-scene {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    opacity: 0;
+    transition: opacity var(--dur-4) var(--ease-out);
+  }
+
+  .screensaver-scene--ready {
+    opacity: 1;
+  }
+
   .screensaver-hint {
     position: absolute;
     inset-inline: 0;
@@ -131,6 +207,10 @@
   @media (prefers-reduced-motion: reduce) {
     .screensaver {
       animation: none;
+    }
+
+    .screensaver-scene {
+      transition: none;
     }
   }
 </style>
