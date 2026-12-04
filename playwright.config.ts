@@ -39,7 +39,16 @@ export default defineConfig({
     { name: "chromium-desktop", testIgnore: /visual\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
     // Headless WebKit starves timers and animation frames when many instances
     // share the CPU, which made its tests flaky under full parallel load.
-    { name: "webkit-desktop", grep: /@webkit/, use: { ...devices["Desktop Safari"] }, workers: 2 },
+    // It also renders frames late under load, and a closed window leaves the
+    // DOM only when its exit animation's finish event fires, which waits for a
+    // frame. The window closes on time; its removal can take more than 5 s.
+    {
+      name: "webkit-desktop",
+      grep: /@webkit/,
+      use: { ...devices["Desktop Safari"] },
+      workers: 2,
+      expect: { timeout: 15_000 },
+    },
     { name: "mobile-iphone", grep: /@mobile/, use: { ...devices["iPhone 14"] }, workers: 2 },
     {
       name: "reduced-motion",
