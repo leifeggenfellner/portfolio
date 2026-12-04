@@ -109,6 +109,18 @@ export const SETTINGS_SCHEMA = {
       ["10", "After 10 minutes"],
     ],
   }),
+  sounds: choice({
+    group: "Desktop",
+    label: "Sounds",
+    default: "off",
+    options: [
+      ["off", "Off"],
+      ["quiet", "Quiet"],
+      ["medium", "Medium"],
+      ["loud", "Loud"],
+    ],
+    palette: "Sounds",
+  }),
 } satisfies Record<string, SettingSpec>;
 
 type Schema = typeof SETTINGS_SCHEMA;
@@ -120,6 +132,8 @@ export type CrtMode = Settings["crt"];
 export type GridSpeed = Settings["gridSpeed"];
 /** Minutes of inactivity before the screensaver starts, or never. */
 export type ScreensaverDelay = Settings["screensaver"];
+/** UI sound volume, or off (the default). */
+export type SoundLevel = Settings["sounds"];
 
 const KEYS = Object.keys(SETTINGS_SCHEMA) as SettingKey[];
 

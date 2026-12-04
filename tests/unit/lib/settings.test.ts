@@ -61,6 +61,7 @@ describe("settings contract", () => {
       screensaver: "3",
       cursors: "system",
       restoreSession: false,
+      sounds: "quiet",
     };
 
     applySettingsToRoot(root, value);

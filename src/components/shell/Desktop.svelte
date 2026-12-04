@@ -14,7 +14,7 @@
   import { readSession, writeSession } from "@lib/os/session";
   import { bindingFor } from "@lib/os/shortcuts";
   import { applySettingsToRoot } from "@lib/settings";
-  import type { Theme } from "@lib/settings";
+  import type { SoundLevel, Theme } from "@lib/settings";
   import DesktopIcons from "./DesktopIcons.svelte";
   import DesktopMenu from "./DesktopMenu.svelte";
   import HelpNote from "./HelpNote.svelte";
@@ -32,7 +32,8 @@
 
   let { deepLink = false }: Props = $props();
 
-  const { windows, settings, keymap, boot, viewport, launcher, loader, announcer, navigation, updates } = getOs();
+  const { windows, settings, keymap, boot, viewport, launcher, loader, announcer, navigation, updates, sound } =
+    getOs();
 
   let icons = $state<ReturnType<typeof DesktopIcons>>();
   let menu = $state<ReturnType<typeof DesktopMenu>>();
@@ -83,6 +84,7 @@
     if (lastTheme && lastTheme !== prefs.theme) {
       announcer.announce(`${prefs.theme === "dark" ? "Dark" : "Light"} theme`);
       if (mainEl && degaussRing) void degauss(mainEl, degaussRing);
+      sound.play("degauss");
     }
     lastTheme = prefs.theme;
   });
@@ -120,6 +122,46 @@
     await navigation.quietly(() => launcher.restore(saved));
     if (linked) windows.focus(linked);
   }
+
+  // Sounds follow the setting. Turning them on is a click in Settings, so
+  // audio may start right away, with a tick at the new volume.
+  let lastSoundLevel: SoundLevel | null = null;
+  $effect(() => {
+    if (!settingsReady) return;
+    const level = settings.current.sounds;
+    sound.setLevel(level);
+    if (lastSoundLevel !== null && level !== lastSoundLevel) void sound.unlock().then(() => sound.play("click"));
+    lastSoundLevel = level;
+  });
+
+  // The chime when the boot lands on the desktop. It only sounds if a gesture
+  // already let audio start (a key that skipped the boot, say); browsers
+  // block it otherwise.
+  let chimed = false;
+  $effect(() => {
+    if (boot.phase !== "desktop" || chimed) return;
+    chimed = true;
+    sound.play("boot");
+  });
+
+  // Any gesture may start audio (a no-op while sounds are off); every
+  // pressed button ticks.
+  $effect(() => {
+    const unlock = () => void sound.unlock();
+    const tickOnPress = (e: MouseEvent) => {
+      if (e.target instanceof Element && e.target.closest("button, [role='button'], [role^='menuitem']")) {
+        sound.play("click");
+      }
+    };
+    window.addEventListener("pointerdown", unlock, { capture: true });
+    window.addEventListener("keydown", unlock, { capture: true });
+    window.addEventListener("click", tickOnPress, { capture: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock, { capture: true });
+      window.removeEventListener("keydown", unlock, { capture: true });
+      window.removeEventListener("click", tickOnPress, { capture: true });
+    };
+  });
 
   onMount(() => {
     settings.hydrate();

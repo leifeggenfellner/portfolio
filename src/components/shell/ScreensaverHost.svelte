@@ -12,7 +12,7 @@
 
   let { on = $bindable(false) }: Props = $props();
 
-  const { settings, keymap, boot, viewport } = getOs();
+  const { settings, keymap, boot, viewport, sound } = getOs();
 
   // Only on the desktop, never on a phone (kept light there), and never over a half-written draft.
   $effect(() => {
@@ -21,7 +21,10 @@
     const stop = watchIdle({
       timeoutMs,
       onIdle: () => (on = true),
-      onActive: () => (on = false),
+      onActive: () => {
+        on = false;
+        sound.play("wake");
+      },
       canIdle: () => !isDrafting(),
     });
     return () => {
