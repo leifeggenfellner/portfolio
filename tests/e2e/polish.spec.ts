@@ -28,9 +28,11 @@ test.describe("screensaver", () => {
   test("starts after the idle delay and wakes on a key without passing it on", async ({ page }) => {
     await openDesktop(page, { settings: { screensaver: "1" } });
     const win = await openApp(page, "minigame");
-    await page.clock.fastForward("00:59");
+    // The installed clock still runs at real speed between steps, so leave a
+    // margin: 59 s plus a slow second of real time already reached the minute.
+    await page.clock.fastForward("00:50");
     await expect(page.locator("[data-screensaver]")).toHaveCount(0);
-    await page.clock.fastForward("00:02");
+    await page.clock.fastForward("00:11");
     await expect(page.locator("[data-screensaver]")).toBeVisible();
     // Styled, not just present: its CSS once went missing from the build unnoticed.
     await expect(page.locator("[data-screensaver]")).toHaveCSS("position", "fixed");
