@@ -27,6 +27,15 @@ describe("watchIdle", () => {
     stop();
   });
 
+  it("counts a focus move as activity, as a screen reader makes", () => {
+    const onActive = vi.fn();
+    const stop = watchIdle({ timeoutMs: 1000, onIdle: () => {}, onActive, target });
+    vi.advanceTimersByTime(1000);
+    target.dispatchEvent(new Event("focusin"));
+    expect(onActive).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
   it("restarts the countdown on every activity", () => {
     const onIdle = vi.fn();
     const stop = watchIdle({ timeoutMs: 1000, onIdle, onActive: vi.fn(), target });

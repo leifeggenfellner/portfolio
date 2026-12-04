@@ -129,6 +129,13 @@
   /* An app's crash screen: the same deep blue in both themes. */
   --crash-bg: #1d2a9e;
   --crash-fg: #f2f0ff;
+  /* The phone lock screen: a deep scrim over the paused wallpaper, both themes. */
+  --lock-scrim: color-mix(in srgb, var(--terminal-bg) 70%, transparent);
+  /* Cheap here: everything beneath is paused while the screen is locked. */
+  --lock-blur: 14px;
+  --lock-fg: var(--desktop-text);
+  --lock-muted: var(--boot-muted);
+  --lock-glow: color-mix(in srgb, var(--cyan) 55%, transparent);
 
   /* ---- cursors ---- */
   /* Pixel-art cursors (scripts/build-cursors.mjs), each with its hotspot in
