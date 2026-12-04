@@ -85,13 +85,20 @@
     return clamped < 0 ? `-${String(-clamped).padStart(2, "0")}` : String(clamped).padStart(3, "0");
   }
 
+  function revealedCount(g: Game): number {
+    return g.cells.reduce((n, cell) => n + (cell.state === "revealed" ? 1 : 0), 0);
+  }
+
   function apply(next: Game) {
     if (next === game) return;
     if (game.status === "ready" && next.status !== "ready") {
       startedAt = Date.now();
       seconds = 0;
     }
+    const before = game;
     game = next;
+    if (next.status === "lost" && before.status !== "lost") sound.play("boom");
+    else if (revealedCount(next) > revealedCount(before)) sound.play("reveal");
     if (next.status === "won") {
       seconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
       saveBest(seconds);
@@ -132,7 +139,7 @@
 
   // When the pointer was used last, F flags the hovered cell wherever focus
   // is, as long as the key isn't typing into a field.
-  const { keymap } = getOs();
+  const { keymap, sound } = getOs();
   $effect(() =>
     keymap.bind({
       ...bindingFor("minesweeperFlag"),

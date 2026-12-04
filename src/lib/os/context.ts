@@ -11,6 +11,7 @@ import { Launcher } from "./launcher.svelte";
 import { Loader } from "./loader.svelte";
 import { Navigation } from "./navigation.svelte";
 import { SettingsService } from "./settings.svelte";
+import { Sound } from "./sound.svelte";
 import { Updates } from "./updates.svelte";
 import { Viewport } from "./viewport.svelte";
 import { WindowManager } from "./window-manager.svelte";
@@ -27,6 +28,7 @@ export interface Os {
   loader: Loader;
   navigation: Navigation;
   updates: Updates;
+  sound: Sound;
 }
 
 const KEY = Symbol("os");
@@ -40,7 +42,11 @@ export interface InitialWindow {
 /** `apps` come from the caller so the kernel never imports the app layer above it. */
 export function createOs(apps: readonly AppManifest[] = [], initial?: InitialWindow): Os {
   const announcer = new Announcer();
-  const windows = new WindowManager((message) => announcer.announce(message));
+  const sound = new Sound();
+  const windows = new WindowManager(
+    (message) => announcer.announce(message),
+    (cue) => sound.play(cue),
+  );
   const viewport = new Viewport();
   const launcher = new Launcher(apps, windows, viewport);
   if (initial) launcher.openInitial(initial.appId, initial.args);
@@ -55,6 +61,7 @@ export function createOs(apps: readonly AppManifest[] = [], initial?: InitialWin
     loader: new Loader(),
     navigation: new Navigation(windows, launcher, import.meta.env.BASE_URL),
     updates: new Updates(),
+    sound,
   };
 }
 
