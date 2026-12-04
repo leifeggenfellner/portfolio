@@ -1,7 +1,7 @@
 # ADR 0005 — Threlte (Svelte) for 3D, not React Three Fiber
 
-- **Status:** Proposed (2026-11-23). Becomes Accepted when the
-  first 3D app lands; no dependency is added before then.
+- **Status:** Accepted (2026-12-04), with the highway screensaver
+  (#12) as the first scene. Proposed 2026-11-23.
 
 ## Decision
 
@@ -15,7 +15,8 @@ glTF-Transform, and turned into typed Svelte components with
 `@threlte/gltf`. The pipeline lives in the `three-asset-pipeline`
 skill.
 
-Dependencies, added together with the first 3D app:
+Dependencies. The screensaver added the first three; the rest come
+with the first scene that needs them (a loaded model, controls):
 
 | Package               | Kind    | Role                                    |
 | --------------------- | ------- | --------------------------------------- |
@@ -28,6 +29,21 @@ Dependencies, added together with the first 3D app:
 
 Physics (`@threlte/rapier`), post-processing and `@threlte/studio`
 need their own ADR if a scene ever needs them.
+
+### The screensaver, the first scene
+
+The highway screensaver is an effect, not an app: it lives in
+`src/components/effects/highway/` and is reached through a dynamic
+`import()` when the screensaver starts, never from a registry
+entry. It has no models and no pointer input, so it is built from
+code in one module that owns and disposes everything it creates,
+with Threlte providing the canvas, the frame loop and the
+renderer's lifecycle. Desktop only; phones never load it.
+
+Shaders are compiled with `renderer.compileAsync` before the first
+visible frame, while the 2D screensaver is still showing. They are
+not compiled during the boot as #73 once proposed: that would put
+three.js in the boot path, which the consequences below rule out.
 
 ## Why
 
