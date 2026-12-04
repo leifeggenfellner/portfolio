@@ -39,6 +39,20 @@ export function fitWindowToViewport(box: WindowBox, viewport: Viewport): WindowB
   };
 }
 
+/** The root font size the window defaults were designed at. */
+export const BASE_FONT_PX = 16;
+
+/**
+ * Grows a default box with the root font size, so text set larger in the
+ * browser still fits (at 200% the Minesweeper counter was cut off). Never
+ * shrinks below the designed size: some content, like the Minesweeper board,
+ * is sized in px. Fit to the viewport afterwards.
+ */
+export function scaleWindowBox(box: WindowBox, rootFontPx: number): WindowBox {
+  const scale = Number.isFinite(rootFontPx) ? Math.max(1, rootFontPx / BASE_FONT_PX) : 1;
+  return { ...box, w: Math.round(box.w * scale), h: Math.round(box.h * scale) };
+}
+
 export function clampWindowPosition(x: number, y: number, width: number, viewport: Viewport) {
   const minX = Math.min(0, GRAB_MARGIN - width);
   const maxX = Math.max(0, viewport.width - GRAB_MARGIN);
