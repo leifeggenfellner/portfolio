@@ -164,7 +164,7 @@
   });
 
   onMount(() => {
-    // The server rendered the page's window at its px default; now the font size is known.
+    // The server rendered the page's window for a nominal screen; now the real one and the font size are known.
     if (windows.activeId) launcher.settleInitial(windows.activeId);
     settings.hydrate();
     settingsReady = true;

@@ -4,8 +4,6 @@
  * to the window manager.
  */
 
-/** The desktop the server renders for, and the first client render repeats so hydration agrees. */
-const SERVER_AREA: Area = { width: 1280, height: 684 };
 import { SvelteMap } from "svelte/reactivity";
 import { fitToContent, fitWindowToViewport, openingBox, snapBox } from "@lib/window-bounds";
 import { loadedAppComponent } from "./app-components";
@@ -15,6 +13,9 @@ import type { WindowManager } from "./window-manager.svelte";
 import type { AppArgs, AppManifest, AppProps, AppShell } from "@lib/app-shell";
 import type { Viewport as Area, WindowBox } from "@lib/window-bounds";
 import type { Component } from "svelte";
+
+/** The desktop the server renders for, and the first client render repeats so hydration agrees. */
+const SERVER_AREA: Area = { width: 1280, height: 684 };
 
 export class Launcher {
   readonly apps: readonly AppManifest[];
