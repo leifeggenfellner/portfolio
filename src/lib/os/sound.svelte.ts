@@ -33,6 +33,11 @@ export class Sound {
     if (this.#master) this.#master.gain.value = LEVEL_GAIN[level];
   }
 
+  /** Whether a gesture has already let audio start, so a cue would play now. */
+  get started(): boolean {
+    return this.#ctx?.state === "running";
+  }
+
   /** Call from a user gesture (or just after one): starts audio if sounds are on. */
   unlock(): Promise<void> {
     if (this.level === "off") return Promise.resolve();

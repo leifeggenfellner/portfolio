@@ -11,10 +11,28 @@
     sunRise?: boolean;
     /** Fading out over the desktop, which renders the same scene underneath. */
     leaving?: boolean;
+    /** At the ready gate: waiting for Enter or a click before leaving. */
+    ready?: boolean;
     onDone?: () => void;
+    /** The start button was pressed at the ready gate. */
+    onStart?: () => void;
   }
 
-  let { label = "Booting RetroOS", durationMs, sunRise = false, leaving = false, onDone }: Props = $props();
+  let {
+    label = "Booting RetroOS",
+    durationMs,
+    sunRise = false,
+    leaving = false,
+    ready = false,
+    onDone,
+    onStart,
+  }: Props = $props();
+
+  // Focused when it appears, so a screen reader lands on it and Enter is obvious.
+  let startButton = $state<HTMLButtonElement>();
+  $effect(() => {
+    if (ready) startButton?.focus();
+  });
 
   onMount(() => {
     if (!onDone) return;
@@ -40,7 +58,7 @@
     <h1 class="outrun-brand" data-text="RETRO//OS">RETRO//OS</h1>
 
     <p class="outrun-label">
-      <span>{label}</span>
+      <span>{ready ? "Ready" : label}</span>
       <span class="outrun-caret" aria-hidden="true">▌</span>
     </p>
 
@@ -48,7 +66,14 @@
       <div class="outrun-progress-fill"></div>
     </div>
 
-    <p class="outrun-hint">STAGE 02 // POWERING PHOSPHOR MATRIX</p>
+    {#if ready}
+      <button bind:this={startButton} type="button" class="outrun-start focus-ring" onclick={() => onStart?.()}>
+        <span class="start-fine">Press Enter or click to start</span>
+        <span class="start-coarse">Tap to start</span>
+      </button>
+    {:else}
+      <p class="outrun-hint">STAGE 02 // POWERING PHOSPHOR MATRIX</p>
+    {/if}
   </div>
 </div>
 
@@ -195,6 +220,41 @@
     background: linear-gradient(to right, var(--magenta), var(--cyan));
     box-shadow: 0 0 12px color-mix(in srgb, var(--cyan) 55%, transparent);
     animation: outrun-progress var(--splash-ms, 800ms) var(--ease-out) forwards;
+  }
+
+  /* The ready gate's prompt: a real button, in the hint's place and type. */
+  .outrun-start {
+    pointer-events: auto;
+    margin: 0;
+    padding: 4px 8px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: var(--fs-16);
+    letter-spacing: 0.08em;
+    color: var(--boot-fg);
+    text-shadow: 0 0 10px var(--boot-glow);
+  }
+
+  /* The boot screen is dark in both themes; the theme's ring colour (--text) vanishes on it in light. */
+  .outrun-start:focus-visible {
+    outline-color: var(--boot-fg);
+    outline-offset: 2px;
+  }
+
+  .start-coarse {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .start-fine {
+      display: none;
+    }
+
+    .start-coarse {
+      display: inline;
+    }
   }
 
   .outrun-hint {

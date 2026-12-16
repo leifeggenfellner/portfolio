@@ -48,4 +48,30 @@ describe("Boot", () => {
     off.start(false);
     expect(off.phase).toBe("desktop");
   });
+
+  it("waits at the ready gate when asked, then leaves the usual way; skipping still works", () => {
+    const gated = new Boot();
+    gated.start(true);
+    gated.biosDone();
+    gated.splashDone(true, 240);
+    expect(gated).toMatchObject({ phase: "ready", running: true });
+    vi.advanceTimersByTime(60_000);
+    expect(gated.phase).toBe("ready");
+    gated.leaveSplash(240);
+    vi.advanceTimersByTime(240);
+    expect(gated.phase).toBe("desktop");
+
+    const open = new Boot();
+    open.start(true);
+    open.biosDone();
+    open.splashDone(false, 240);
+    expect(open.phase).toBe("leaving");
+
+    const skipped = new Boot();
+    skipped.start(true);
+    skipped.biosDone();
+    skipped.splashDone(true, 240);
+    skipped.finish();
+    expect(skipped.phase).toBe("desktop");
+  });
 });

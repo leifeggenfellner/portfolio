@@ -95,7 +95,8 @@
     if (!boot.running) return;
     return keymap.bind({
       ...bindingFor("bootSkip"),
-      run: () => boot.finish(),
+      // At the ready gate the same keys go on, through the usual exit.
+      run: () => (boot.phase === "ready" ? leaveSplash() : boot.finish()),
     });
   });
 
@@ -106,9 +107,23 @@
   });
 
   // The splash switches off like a tube over the already-mounted desktop; Boot removes it on a timer.
+  const leaveMs = () => (prefersReducedMotion() ? 0 : durationMs("--dur-crt-off", 420));
   function leaveSplash() {
-    boot.leaveSplash(prefersReducedMotion() ? 0 : durationMs("--dur-crt-off", 420));
+    boot.leaveSplash(leaveMs());
   }
+
+  // The ready gate: with sounds on and no gesture yet to let audio start,
+  // the splash waits for Enter or a click, so the boot chime can sound.
+  function splashDone() {
+    boot.splashDone(sound.level !== "off" && !sound.started, leaveMs());
+  }
+
+  // At the gate a click anywhere goes on, not only on the prompt.
+  $effect(() => {
+    if (boot.phase !== "ready") return;
+    window.addEventListener("pointerdown", leaveSplash);
+    return () => window.removeEventListener("pointerdown", leaveSplash);
+  });
 
   // "Reopen windows from my last visit": restore once, then keep it saved.
   // Nothing is saved until the restore is done, so an early empty save can't
@@ -135,8 +150,7 @@
   });
 
   // The chime when the boot lands on the desktop. It only sounds if a gesture
-  // already let audio start (a key that skipped the boot, say); browsers
-  // block it otherwise.
+  // let audio start: the ready gate's, or a key that skipped the boot.
   let chimed = false;
   $effect(() => {
     if (boot.phase !== "desktop" || chimed) return;
@@ -194,12 +208,14 @@
   />
 {/if}
 
-{#if boot.phase === "splash" || boot.phase === "leaving"}
+{#if boot.phase === "splash" || boot.phase === "ready" || boot.phase === "leaving"}
   <LoadingSplash
     durationMs={boot.returning ? RETURN_SPLASH_MS : FIRST_SPLASH_MS}
     sunRise={!boot.returning}
     leaving={boot.phase === "leaving"}
-    onDone={leaveSplash}
+    ready={boot.phase === "ready"}
+    onDone={splashDone}
+    onStart={leaveSplash}
   />
 {/if}
 

@@ -38,7 +38,7 @@ export const SHORTCUTS = {
   bootSkip: {
     keys: ["Escape", "Enter", " "],
     label: "Esc / Enter / Space",
-    description: "Skip the boot sequence",
+    description: "Skip the boot sequence, or go on from Ready",
     where: "Boot",
     scope: "modal",
   },
