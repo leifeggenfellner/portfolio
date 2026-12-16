@@ -13,9 +13,9 @@ Every shortcut on the desktop (14 in all). On a Mac, Ctrl is Cmd. The Terminal's
 
 ## Boot
 
-| Keys                | What it does           |
-| ------------------- | ---------------------- |
-| Esc / Enter / Space | Skip the boot sequence |
+| Keys                | What it does                                |
+| ------------------- | ------------------------------------------- |
+| Esc / Enter / Space | Skip the boot sequence, or go on from Ready |
 
 ## Desktop icons
 

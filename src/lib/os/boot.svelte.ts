@@ -1,18 +1,19 @@
 /**
  * The boot sequence as a phase machine:
  *
- *   pending → bios → splash → leaving → desktop   (first visit)
- *   pending → splash → leaving → desktop          (returning)
- *   pending → desktop                             (boot animation off)
+ *   pending → bios → splash → leaving → desktop            (first visit)
+ *   pending → splash → [ready →] leaving → desktop         (returning)
+ *   pending → desktop                                      (boot animation off)
  *
- * `pending` is the server render and the moment before hydration. Skipping
- * from any phase lands on the desktop. Leaving the splash is timed, not tied
- * to its fade finishing, so a starved animation can never leave the boot
- * screen covering the desktop.
+ * `pending` is the server render and the moment before hydration. `ready`
+ * is the ready gate: the splash waits for Enter or a click, a gesture that
+ * lets audio start, so the boot chime can sound. Skipping from any phase
+ * lands on the desktop. Leaving is timed, not tied to the fade finishing, so
+ * a starved animation can never leave the boot screen covering the desktop.
  */
 import { hasVisited, markVisited } from "@lib/boot";
 
-export type BootPhase = "pending" | "bios" | "splash" | "leaving" | "desktop";
+export type BootPhase = "pending" | "bios" | "splash" | "ready" | "leaving" | "desktop";
 
 export class Boot {
   phase = $state<BootPhase>("pending");
@@ -22,7 +23,7 @@ export class Boot {
 
   /** True while a boot screen is up and keys should skip it. */
   get running(): boolean {
-    return this.phase === "bios" || this.phase === "splash" || this.phase === "leaving";
+    return this.phase === "bios" || this.phase === "splash" || this.phase === "ready" || this.phase === "leaving";
   }
 
   start(animate: boolean): void {
@@ -36,9 +37,16 @@ export class Boot {
     if (this.phase === "bios") this.phase = "splash";
   }
 
+  /** The splash has played: wait at the ready gate for a gesture, or leave. */
+  splashDone(gate: boolean, leaveMs: number): void {
+    if (this.phase !== "splash") return;
+    if (gate) this.phase = "ready";
+    else this.leaveSplash(leaveMs);
+  }
+
   /** Fade the splash out over the desktop, then remove it after `afterMs` whatever the animation does. */
   leaveSplash(afterMs: number): void {
-    if (this.phase !== "splash") return;
+    if (this.phase !== "splash" && this.phase !== "ready") return;
     this.phase = "leaving";
     this.#leaveTimer = setTimeout(() => this.finish(), afterMs);
   }
