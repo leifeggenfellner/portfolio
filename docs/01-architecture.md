@@ -95,7 +95,8 @@ each dataset ships only in the chunks that import it.
   minimising hands it to the window below.
 - Focus follows the active window: on activation it goes to the element
   last focused in its body, else its `data-autofocus` field, else the
-  window frame. With no window left, focus goes to the taskbar.
+  window frame. With no window left, focus goes back to what opened
+  the last one (its desktop icon), or else to the taskbar.
 - A click on a title bar passes focus on to where the window was working.
 - Modal layers (screensaver, boot, terminal toys) take every key through
   the keymap; the palette returns focus to where it was opened from.

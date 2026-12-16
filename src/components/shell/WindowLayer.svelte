@@ -139,9 +139,12 @@
 
   // Keyboard focus follows the active window, so opening, restoring or
   // closing a window never strands focus on something that disappeared.
+  // Closing the last window hands focus back to what opened it (its desktop
+  // icon), else to the taskbar.
   let lastActiveId: string | null = null;
   $effect(() => {
     const id = windows.activeId;
+    const previousId = lastActiveId;
     if (id === lastActiveId) return;
     lastActiveId = id;
     void tick().then(() => {
@@ -150,7 +153,9 @@
         const win = windowElement(id);
         if (win && !win.contains(current)) focusTargetFor(windows, win).focus({ preventScroll: true });
       } else if (!current || current === document.body || current.closest("[data-window-id]")) {
-        document.querySelector<HTMLElement>('nav[aria-label="Taskbar"] button')?.focus();
+        const closed = previousId !== null && !windows.get(previousId);
+        const opener = closed ? launcher.opener(previousId) : null;
+        (opener ?? document.querySelector<HTMLElement>('nav[aria-label="Taskbar"] button'))?.focus();
       }
     });
   });

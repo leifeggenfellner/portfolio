@@ -36,6 +36,10 @@ export class Launcher {
    * layer measures them; a window moved or resized meanwhile is left alone.
    */
   readonly pendingFits = new SvelteMap<string, WindowBox>();
+  // What had focus when each window was opened from outside any window,
+  // usually its desktop icon; closing the last window hands focus back to it.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- read once when a window closes, never rendered
+  #openers = new Map<string, HTMLElement>();
 
   constructor(apps: readonly AppManifest[], windows: WindowManager, viewport: Viewport) {
     this.apps = apps;
@@ -59,6 +63,12 @@ export class Launcher {
     return this.#origins.get(windowId) ?? null;
   }
 
+  /** What opened this window, if it was opened from outside any window and is still on the page. */
+  opener(windowId: string): HTMLElement | null {
+    const el = this.#openers.get(windowId);
+    return el?.isConnected ? el : null;
+  }
+
   /**
    * Open an app (or bring its window forward) with optional arguments, which
    * the app's manifest checks first. Resolves false if its code failed to load.
@@ -67,8 +77,16 @@ export class Launcher {
     const app = this.app(appId);
     if (!app) return false;
     if (origin) this.setOrigin(app.id, origin);
+    // Read now: once the window renders, its app may already have taken focus.
+    const focused = typeof document === "undefined" ? null : document.activeElement;
     if (!(await this.#load(app.id, app.load))) return false;
     const fresh = !this.#windows.get(app.id);
+    if (fresh) {
+      const outside =
+        focused instanceof HTMLElement && focused !== document.body && !focused.closest("[data-window-id]");
+      if (outside) this.#openers.set(app.id, focused);
+      else this.#openers.delete(app.id);
+    }
     const box = this.#viewport.mobile ? this.#serverBox(app) : this.#openingBox(app);
     this.#windows.open({
       id: app.id,

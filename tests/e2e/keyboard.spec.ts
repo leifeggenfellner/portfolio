@@ -4,7 +4,7 @@ import { openApp, openDesktop } from "./helpers";
 const APPS = ["Me.txt — Notepad", "Projects", "Terminal", "Skills Matrix", "Contact", "Minesweeper", "Settings"];
 
 // From page load, with the keyboard only: reach every app's icon, open it,
-// land inside its window, hear it announced, close it and come back.
+// land inside its window, hear it announced, close it and land back on its icon.
 test("a keyboard-only tour opens and closes every app", { tag: ["@webkit"] }, async ({ page }) => {
   await openDesktop(page);
   const announcer = page.locator("[data-announcer]");
@@ -25,9 +25,8 @@ test("a keyboard-only tour opens and closes every app", { tag: ["@webkit"] }, as
     await page.keyboard.press("Escape");
     await expect(win).toHaveCount(0);
     await expect(announcer).toHaveText(`${title} closed`);
-    // Focus lands on the taskbar; Shift+Tab goes back to the icons.
-    await page.keyboard.press("Shift+Tab");
-    await expect(page.locator("[data-app-id]:focus")).toHaveCount(1);
+    // Focus goes back to the icon that opened it.
+    await expect(page.locator("[data-app-id]").nth(i)).toBeFocused();
   }
 });
 

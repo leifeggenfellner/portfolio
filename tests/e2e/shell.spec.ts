@@ -37,7 +37,7 @@ test.describe("desktop shell", () => {
 
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
-    await expect(taskbar(page).getByRole("button", { name: "Start" })).toBeFocused();
+    await expect(icon(page, "Me.txt")).toBeFocused();
   });
 
   test("a click selects an icon, arrows move the selection, the desktop clears it", async ({ page }) => {
