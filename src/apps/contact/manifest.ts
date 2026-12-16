@@ -8,6 +8,6 @@ export default {
   title: "Contact",
   description: "Write to Leif Eggenfellner from a retro desktop mail window.",
   icon,
-  defaults: { x: 420, y: 120, w: 500, h: 460 },
+  window: { width: 32, height: 26, fit: "content", at: [0.62, 0.35] },
   load: () => import("./App.svelte"),
 } satisfies AppManifest;

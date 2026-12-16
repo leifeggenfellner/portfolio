@@ -8,6 +8,6 @@ export default {
   title: "Settings",
   description: "Settings for the RETRO//OS desktop: theme, CRT effect, grid speed, icons, cursors and the screensaver.",
   icon,
-  defaults: { x: 560, y: 120, w: 380, h: 440 },
+  window: { width: 28, height: 26, fit: "content", at: [0.86, 0.2] },
   load: () => import("./App.svelte"),
 } satisfies AppManifest;

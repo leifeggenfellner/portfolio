@@ -1,3 +1,4 @@
+import type { WindowSpec } from "./window-bounds";
 import type { Component } from "svelte";
 
 /**
@@ -68,7 +69,8 @@ export interface AppManifest {
   };
   /** More pages that open the app with arguments, e.g. one per project. Async so its data stays out of the desktop's bundle. */
   routes?: () => Promise<readonly AppRoute[]>;
-  defaults: { x: number; y: number; w: number; h: number };
+  /** How its window opens on a desktop: size in rem, how it fits its content, where it sits. */
+  window: WindowSpec;
   commands?: readonly AppCommand[];
   /** The app's component, loaded on first open so the desktop doesn't carry every app. */
   load: () => Promise<{ default: Component<AppProps> }>;

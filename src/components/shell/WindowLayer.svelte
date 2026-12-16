@@ -68,6 +68,45 @@
     windows.move(id, next.x, next.y);
   }
 
+  // ---- Fitting a window to its content ----
+  // Squashed to this height, every content-fitted app overflows, so its
+  // scroller reports the content's natural height whether the window then
+  // has to grow or shrink. Taller than the title bar and the body's bevels.
+  const PROBE_HEIGHT_PX = 120;
+
+  /** The window size its content asks for, read in one synchronous layout so nothing paints squashed. */
+  function contentSize(win: HTMLElement): { width: number; height: number } | null {
+    const body = win.querySelector<HTMLElement>("[data-window-body]");
+    if (!body) return null;
+    const scrollers = [body, ...body.querySelectorAll<HTMLElement>("*")].filter((el) =>
+      /auto|scroll/.test(getComputedStyle(el).overflow),
+    );
+    const { width, height } = win.style;
+    // Wider first (Minesweeper at a large font), as the width decides how text wraps.
+    const overX = Math.max(0, ...scrollers.map((el) => el.scrollWidth - el.clientWidth));
+    const w = win.offsetWidth + overX;
+    win.style.width = `${w}px`;
+    win.style.height = `${PROBE_HEIGHT_PX}px`;
+    const overY = Math.max(0, ...scrollers.map((el) => el.scrollHeight - el.clientHeight));
+    win.style.width = width;
+    win.style.height = height;
+    return { width: w, height: PROBE_HEIGHT_PX + overY };
+  }
+
+  $effect(() => {
+    const ids = [...launcher.pendingFits.keys()];
+    if (!ids.length) return;
+    // After the app renders, and with its fonts, which change how text wraps.
+    void tick()
+      .then(() => document.fonts.ready)
+      .then(() => {
+        for (const id of ids) {
+          const win = windowElement(id);
+          launcher.fitContent(id, win ? contentSize(win) : null);
+        }
+      });
+  });
+
   // ---- Focus ----
   // Set by a pointer press on a window's title bar or frame, not its body or
   // buttons. Only that focus is passed on: the app owns clicks in its body (the

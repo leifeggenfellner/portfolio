@@ -1,15 +1,19 @@
 /**
  * Opens apps: loads an app's code on first open (so opening the Terminal
- * doesn't download Minesweeper), fits the window to the screen and hands it
+ * doesn't download Minesweeper), sizes the window for the screen and hands it
  * to the window manager.
  */
-import { fitWindowToViewport, scaleWindowBox, snapBox } from "@lib/window-bounds";
+
+/** The desktop the server renders for, and the first client render repeats so hydration agrees. */
+const SERVER_AREA: Area = { width: 1280, height: 684 };
+import { SvelteMap } from "svelte/reactivity";
+import { fitToContent, fitWindowToViewport, openingBox, snapBox } from "@lib/window-bounds";
 import { loadedAppComponent } from "./app-components";
 import type { SessionWindow } from "./session";
 import type { Viewport } from "./viewport.svelte";
 import type { WindowManager } from "./window-manager.svelte";
 import type { AppArgs, AppManifest, AppProps, AppShell } from "@lib/app-shell";
-import type { WindowBox } from "@lib/window-bounds";
+import type { Viewport as Area, WindowBox } from "@lib/window-bounds";
 import type { Component } from "svelte";
 
 export class Launcher {
@@ -25,6 +29,12 @@ export class Launcher {
   #origins = new Map<string, DOMRect>();
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a stable object per window, never rendered
   #shells = new Map<string, AppShell>();
+  /**
+   * Windows that have just opened at a guessed height and want fitting to
+   * their content once it renders, with the box they opened at. The window
+   * layer measures them; a window moved or resized meanwhile is left alone.
+   */
+  readonly pendingFits = new SvelteMap<string, WindowBox>();
 
   constructor(apps: readonly AppManifest[], windows: WindowManager, viewport: Viewport) {
     this.apps = apps;
@@ -57,7 +67,8 @@ export class Launcher {
     if (!app) return false;
     if (origin) this.setOrigin(app.id, origin);
     if (!(await this.#load(app.id, app.load))) return false;
-    const box = this.#viewport.mobile ? app.defaults : this.#fittedDefaults(app);
+    const fresh = !this.#windows.get(app.id);
+    const box = this.#viewport.mobile ? this.#serverBox(app) : this.#openingBox(app);
     this.#windows.open({
       id: app.id,
       appId: app.id,
@@ -66,12 +77,13 @@ export class Launcher {
       box,
       args: this.#parse(app, args),
     });
+    if (fresh && !this.#viewport.mobile && app.window.fit === "content") this.pendingFits.set(app.id, box);
     return true;
   }
 
   /**
    * Open the window a page starts with (an app route), synchronously and at
-   * its default size, so the server and the first client render agree. The
+   * the server's size, so the server and the first client render agree. The
    * app's component must already be provided (see app-components).
    */
   openInitial(appId: string, args?: AppArgs): void {
@@ -82,33 +94,54 @@ export class Launcher {
       appId: app.id,
       title: app.title,
       icon: app.icon,
-      box: app.defaults,
+      box: this.#serverBox(app),
       args: this.#parse(app, args),
     });
   }
 
   /**
    * After hydration, give the page's own window the size `open` would have
-   * given it: grown for the root font size and fitted to the screen. Left
-   * alone if it has already been moved or resized.
+   * given it on this screen. Left alone if it has already been moved or resized.
    */
   settleInitial(appId: string): void {
     const app = this.app(appId);
     const win = this.#windows.get(appId);
     if (!app || !win || this.#viewport.mobile || win.layout.kind !== "floating") return;
-    const { x, y, w, h } = win.box;
-    const d = app.defaults;
-    if (x !== d.x || y !== d.y || w !== d.w || h !== d.h) return;
-    this.#windows.arrange(appId, { box: this.#fittedDefaults(app), layout: win.layout, minimized: win.minimized });
+    if (!sameBox(win.box, this.#serverBox(app))) return;
+    const box = this.#openingBox(app);
+    this.#windows.arrange(appId, { box, layout: win.layout, minimized: win.minimized });
+    if (app.window.fit === "content") this.pendingFits.set(appId, box);
+  }
+
+  /**
+   * Size a window to its measured content (the space its content asks for at
+   * its opening box), unless it has been moved, resized or snapped since.
+   */
+  fitContent(windowId: string, content: { width: number; height: number } | null): void {
+    const opened = this.pendingFits.get(windowId);
+    this.pendingFits.delete(windowId);
+    const win = this.#windows.get(windowId);
+    const app = win && this.app(win.appId);
+    if (!opened || !content || !win || !app || win.layout.kind !== "floating" || !sameBox(win.box, opened)) return;
+    const box = fitToContent(opened, content, app.window, this.#desktopArea(), this.#rootFontPx());
+    this.#windows.arrange(windowId, { box, layout: win.layout, minimized: win.minimized });
   }
 
   // Read the screen and font size live: a resize event may not have landed yet.
-  #fittedDefaults(app: AppManifest): WindowBox {
-    const rootFontPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-    return fitWindowToViewport(scaleWindowBox(app.defaults, rootFontPx), {
-      width: window.innerWidth,
-      height: window.innerHeight - this.#viewport.taskbarHeight,
-    });
+  #desktopArea(): Area {
+    return { width: window.innerWidth, height: window.innerHeight - this.#viewport.taskbarHeight };
+  }
+
+  #rootFontPx(): number {
+    return Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+  }
+
+  #openingBox(app: AppManifest): WindowBox {
+    return openingBox(app.window, this.#desktopArea(), this.#rootFontPx());
+  }
+
+  #serverBox(app: AppManifest): WindowBox {
+    return openingBox(app.window, SERVER_AREA, Number.NaN);
   }
 
   /**
@@ -118,7 +151,7 @@ export class Launcher {
    * only gets its arrangement back.
    */
   async restore(saved: readonly SessionWindow[]): Promise<void> {
-    const area = { width: window.innerWidth, height: window.innerHeight - this.#viewport.taskbarHeight };
+    const area = this.#desktopArea();
     for (const entry of saved) {
       if (this.#windows.get(entry.appId)) this.#windows.focus(entry.appId);
       else if (!(await this.open(entry.appId, { args: entry.args }))) continue;
@@ -128,6 +161,8 @@ export class Launcher {
       const box = layout.kind === "snapped" ? snapBox(layout.side, area) : fit(entry.box);
       const restoredLayout = layout.kind === "snapped" ? { ...layout, restore: fit(layout.restore) } : layout;
       this.#windows.arrange(entry.appId, { box, layout: restoredLayout, minimized: entry.minimized });
+      // The session's size wins over fitting the content.
+      this.pendingFits.delete(entry.appId);
     }
   }
 
@@ -169,4 +204,8 @@ export class Launcher {
       this.loading -= 1;
     }
   }
+}
+
+function sameBox(a: WindowBox, b: WindowBox): boolean {
+  return a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 }

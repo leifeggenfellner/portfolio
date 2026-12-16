@@ -75,7 +75,7 @@
       <textarea
         bind:this={messageEl}
         id="contact-message"
-        class={[FIELD_CLASS, "min-h-28 flex-1 resize-none leading-relaxed"]}
+        class={[FIELD_CLASS, "min-h-40 flex-1 resize-none leading-relaxed"]}
         bind:value={message}
         placeholder="Message"
         aria-invalid={error ? "true" : undefined}

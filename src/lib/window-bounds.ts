@@ -39,18 +39,75 @@ export function fitWindowToViewport(box: WindowBox, viewport: Viewport): WindowB
   };
 }
 
-/** The root font size the window defaults were designed at. */
+/** The root font size rem sizes are designed at; a smaller one doesn't shrink windows below it. */
 export const BASE_FONT_PX = 16;
 
 /**
- * Grows a default box with the root font size, so text set larger in the
- * browser still fits (at 200% the Minesweeper counter was cut off). Never
- * shrinks below the designed size: some content, like the Minesweeper board,
- * is sized in px. Fit to the viewport afterwards.
+ * How an app's window opens on a desktop (phones open every app full screen).
+ * Sizes are in rem, so they grow with the browser's font size but not with
+ * the screen: a wide monitor gets more room around windows, not stretched ones.
  */
-export function scaleWindowBox(box: WindowBox, rootFontPx: number): WindowBox {
-  const scale = Number.isFinite(rootFontPx) ? Math.max(1, rootFontPx / BASE_FONT_PX) : 1;
-  return { ...box, w: Math.round(box.w * scale), h: Math.round(box.h * scale) };
+export interface WindowSpec {
+  /** What the content needs across. */
+  width: number;
+  /** As given (no `fit`), before the content is measured, and on the server. */
+  height: number;
+  /**
+   * "content": fit to what is inside once it renders (forms, lists, a game).
+   * "reading": long text that scrolls; tall, up to a comfortable cap.
+   */
+  fit?: "content" | "reading";
+  /** Where on the desktop, as fractions of the space left around the window: [0, 0] top left, [1, 1] bottom right. */
+  at: readonly [number, number];
+}
+
+/** A reading window takes this share of the desktop's height... */
+export const READING_SHARE = 0.8;
+/** ...but no more than this (rem), so a tall monitor doesn't get a column of text taller than anyone reads at once. */
+export const READING_MAX_REM = 50;
+/** A content-fitted window may take at most this share of the desktop's height... */
+export const CONTENT_MAX_SHARE = 0.9;
+/** ...and no more than this (rem); past either it scrolls. A long list on a tall monitor is still a window, not a wall. */
+export const CONTENT_MAX_REM = 56;
+
+function remPx(rootFontPx: number): number {
+  return Number.isFinite(rootFontPx) ? Math.max(BASE_FONT_PX, rootFontPx) : BASE_FONT_PX;
+}
+
+/** Puts a box of this size at a spot given as fractions of the free space, inside the margins. */
+function placeAt(w: number, h: number, at: readonly [number, number], area: Viewport): WindowBox {
+  const x = FIT_MARGIN + Math.max(0, area.width - w - 2 * FIT_MARGIN) * at[0];
+  const y = FIT_MARGIN + Math.max(0, area.height - h - 2 * FIT_MARGIN) * at[1];
+  return fitWindowToViewport({ x: Math.round(x), y: Math.round(y), w, h }, area);
+}
+
+/** The box a window opens at, before any content is measured. */
+export function openingBox(spec: WindowSpec, area: Viewport, rootFontPx: number): WindowBox {
+  const rem = remPx(rootFontPx);
+  const w = Math.round(spec.width * rem);
+  let h = Math.round(spec.height * rem);
+  if (spec.fit === "reading") {
+    h = Math.max(h, Math.min(Math.round(area.height * READING_SHARE), READING_MAX_REM * rem));
+  }
+  return placeAt(w, h, spec.at, area);
+}
+
+/**
+ * The box once the content has been measured at `box`: as wide and tall as
+ * the content asks for, within the desktop, and placed again by `at` so a
+ * taller window still sits where it was meant to.
+ */
+export function fitToContent(
+  box: WindowBox,
+  content: { width: number; height: number },
+  spec: Pick<WindowSpec, "at">,
+  area: Viewport,
+  rootFontPx: number,
+): WindowBox {
+  const w = Math.max(box.w, Math.round(content.width));
+  const maxH = Math.min(Math.round(area.height * CONTENT_MAX_SHARE), CONTENT_MAX_REM * remPx(rootFontPx));
+  const h = Math.min(Math.round(content.height), maxH);
+  return placeAt(w, Math.max(h, TITLE_BAR_HEIGHT), spec.at, area);
 }
 
 export function clampWindowPosition(x: number, y: number, width: number, viewport: Viewport) {
