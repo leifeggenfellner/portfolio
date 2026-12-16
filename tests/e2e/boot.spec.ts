@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { skipBoot } from "./helpers";
 import type { Page } from "@playwright/test";
@@ -82,6 +83,8 @@ test("with sounds on, the splash waits at a ready gate and Enter goes on with th
   const start = splash(page).getByRole("button", { name: "Press Enter or click to start" });
   await expect(start).toBeFocused({ timeout: 5_000 });
   await expect(page.locator("main")).toHaveAttribute("inert", "");
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(axe.violations).toEqual([]);
 
   await page.keyboard.press("Enter");
   await expect(splash(page)).toHaveCount(0);

@@ -229,8 +229,13 @@
 >
   <!-- Gives heading navigation somewhere to land; the badge is the visual title. -->
   <h1 class="sr-only">Leif Eggenfellner's desktop</h1>
-  <!-- Paused under the BIOS: it can't be seen, and a throttled phone needs the CPU for the boot. -->
-  <Wallpaper covered={boot.phase === "bios" || screensaverOn || wallpaperCovered(windows.windows, viewport.mobile)} />
+  <!-- Paused under the BIOS and the ready gate: it can't be seen there, and a throttled phone needs the CPU for the boot. -->
+  <Wallpaper
+    covered={boot.phase === "bios" ||
+      boot.phase === "ready" ||
+      screensaverOn ||
+      wallpaperCovered(windows.windows, viewport.mobile)}
+  />
   <SystemBadge />
   <DesktopIcons bind:this={icons} />
   <!-- After the boot: nothing under the boot screens should fetch or paint first. -->
