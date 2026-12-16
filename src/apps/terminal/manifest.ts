@@ -21,7 +21,7 @@ export default {
   title: "Terminal",
   description: "A working terminal on a retro desktop: cat the CV, ls the projects, run neofetch, matrix or pipes.",
   icon,
-  defaults: { x: 220, y: 90, w: 720, h: 460 },
+  window: { width: 56, height: 29, fit: "reading", at: [0.45, 0.3] },
   load: () => import("./App.svelte"),
   parseArgs: ({ command }) => (command ? { command } : undefined),
   commands: COMMANDS.map((command) => ({ label: command, args: { command } })),

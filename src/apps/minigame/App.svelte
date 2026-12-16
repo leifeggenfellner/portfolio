@@ -203,7 +203,7 @@
 </script>
 
 <div
-  class="text-text grid h-full place-items-center overflow-auto p-3 [--cell:28px] max-md:[--cell:min(36px,calc((100vw-56px)/9))]"
+  class="text-text grid h-full place-items-center-safe overflow-auto p-3 [--cell:28px] max-md:[--cell:min(36px,calc((100vw-56px)/9))]"
 >
   <div class="grid w-max gap-3">
     <div class="bevel-in bg-surface flex items-center justify-between gap-4 p-2">

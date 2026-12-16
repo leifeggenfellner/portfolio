@@ -9,7 +9,7 @@ export default {
   description:
     "Projects by Leif Eggenfellner, browsed in a retro file explorer: what each is, the stack, and links to the code.",
   icon,
-  defaults: { x: 180, y: 110, w: 620, h: 420 },
+  window: { width: 50, height: 32, fit: "reading", at: [0.32, 0.4] },
   load: () => import("./App.svelte"),
   parseArgs: ({ project }) => (project ? { project } : undefined),
   subpath: {

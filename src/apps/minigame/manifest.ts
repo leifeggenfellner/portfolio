@@ -8,6 +8,6 @@ export default {
   title: "Minesweeper",
   description: "Minesweeper on a retro desktop, playable with mouse, touch or keyboard.",
   icon,
-  defaults: { x: 500, y: 60, w: 300, h: 470 },
+  window: { width: 19, height: 29, fit: "content", at: [0.75, 0.12] },
   load: () => import("./App.svelte"),
 } satisfies AppManifest;

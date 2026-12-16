@@ -29,10 +29,17 @@ description: Add a new desktop app window end-to-end (component + registry entry
 
    export default {
      kind: "svelte", id: "<id>", order: <n>, title: "<Title>", icon,
-     defaults: { x, y, w, h },
+     window: { width: <rem>, height: <rem>, fit: "content", at: [<0-1>, <0-1>] },
      load: () => import("./App.svelte"),
    } satisfies AppManifest;
    ```
+
+   `window` (see `WindowSpec` in `src/lib/window-bounds.ts`): the width
+   in rem is what the content needs, not a share of the screen.
+   `fit: "content"` suits forms, lists and games: the window measures
+   its content, so give the app root `h-full` and an `overflow-y-auto`
+   scroller. `"reading"` suits long text; leave it out for a fixed size.
+   `at` places the window as fractions of the free desktop space.
 
 3. Add an E2E case to `tests/e2e/apps.spec.ts` (use `openApp`)
    only for a flow that could really break.
