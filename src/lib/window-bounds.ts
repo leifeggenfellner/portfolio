@@ -66,7 +66,7 @@ export const READING_SHARE = 0.8;
 /** ...but no more than this (rem), so a tall monitor doesn't get a column of text taller than anyone reads at once. */
 export const READING_MAX_REM = 50;
 /** A content-fitted window may take at most this share of the desktop's height... */
-export const CONTENT_MAX_SHARE = 0.9;
+export const CONTENT_MAX_SHARE = 0.95;
 /** ...and no more than this (rem); past either it scrolls. A long list on a tall monitor is still a window, not a wall. */
 export const CONTENT_MAX_REM = 56;
 
