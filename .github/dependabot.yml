@@ -1,0 +1,38 @@
+# Dependabot version updates for this repo.
+# Options: https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  # npm packages. Dependabot's "npm" ecosystem also reads pnpm-lock.yaml.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore"
+      include: "scope" # -> "chore(deps): ..." / "chore(deps-dev): ..."
+    groups:
+      # One PR for all patch and minor updates; each major update gets its own PR.
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      # Pinned to match the Playwright browsers from the Nix dev shell (flake.nix).
+      - dependency-name: "@playwright/test"
+      # 4.2.0 puts line breaks inside inline markup, which adds visible spaces
+      # to the command palette's match highlighting (see #94).
+      - dependency-name: "prettier-plugin-svelte"
+        versions: [">=4.2.0"]
+
+  # The actions used in .github/workflows.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]
