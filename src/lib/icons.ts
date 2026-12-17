@@ -37,6 +37,31 @@ export const ICONS = {
     width: 24,
     height: 24,
   },
+  "pixelarticons:edit": {
+    body: '<path fill="currentColor" d="M18 2h-2v2h-2v2h-2v2h-2v2H8v2H6v2H4v2H2v6h6v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2V8h2V6h-2V4h-2zm0 8h-2v2h-2v2h-2v2h-2v2H8v-2H6v-2h2v-2h2v-2h2V8h2V6h2v2h2zM6 16H4v4h4v-2H6z"/>',
+    width: 24,
+    height: 24,
+  },
+  "pixelarticons:paint-bucket": {
+    body: '<path fill="currentColor" d="M8 3h8v2H8zm0 2H6v4H4v12h16V9h-2V5h-2v4H8zm8 6h2v8H6v-8h2v6h2v-4h2v2h2v-2h2z"/>',
+    width: 24,
+    height: 24,
+  },
+  "pixelarticons:undo": {
+    body: '<path fill="currentColor" d="M18 20h-6v-2h6zm2-2h-2v-8h2zm-10-4H8v-2H6v-2H4V8h2V6h2V4h2v4h8v2h-8z"/>',
+    width: 24,
+    height: 24,
+  },
+  "pixelarticons:trash": {
+    body: '<path fill="currentColor" d="M18 22H6v-2h12zM9 6h6V4h2v2h5v2h-2v12h-2V8H6v12H4V8H2V6h5V4h2zm6-2H9V2h6z"/>',
+    width: 24,
+    height: 24,
+  },
+  "pixelarticons:download": {
+    body: '<g fill="currentColor"><path d="M21 15v4h-2v-4zm-2 4v2H5v-2zM5 15v4H3v-4zm8-12v14h-2V3z"/><path d="M7 11v2h10v-2zm2 2v2h2v-2zm4 0v2h2v-2z"/><path d="M15 11v2h2v-2z"/></g>',
+    width: 24,
+    height: 24,
+  },
   "lucide:sun": {
     body: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></g>',
     width: 24,
@@ -49,6 +74,11 @@ export const ICONS = {
   },
   "ui:minimize": {
     body: '<path fill="currentColor" d="M5 17h14v2H5z"/>',
+    width: 24,
+    height: 24,
+  },
+  "ui:eraser": {
+    body: '<path fill="currentColor" d="M4 6h16v2H4zm0 8h16v2H4zM4 8h6v6H4zm14 0h2v6h-2zM2 18h20v2H2z"/>',
     width: 24,
     height: 24,
   },

@@ -16,7 +16,7 @@ test("no page breaks the Content Security Policy", async ({ page }) => {
   });
 
   await openDesktop(page);
-  for (const app of ["about", "projects", "terminal", "skills", "contact", "minigame", "settings"]) {
+  for (const app of ["about", "projects", "terminal", "skills", "contact", "minigame", "paint", "settings"]) {
     await openApp(page, app);
   }
   for (const path of ["/about/", "/projects/retro-os/", "/posts/"]) await page.goto(path);

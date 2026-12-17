@@ -2,7 +2,7 @@
 
 <!-- Generated from src/lib/os/shortcuts.ts by `pnpm docs:generate`. Do not edit. -->
 
-Every shortcut on the desktop (14 in all). On a Mac, Ctrl is Cmd. The Terminal's `man keys` prints the same list.
+Every shortcut on the desktop (18 in all). On a Mac, Ctrl is Cmd. The Terminal's `man keys` prints the same list.
 
 ## Desktop
 
@@ -57,3 +57,12 @@ Every shortcut on the desktop (14 in all). On a Mac, Ctrl is Cmd. The Terminal's
 | ------ | --------------------------------------------------- |
 | F      | Flag the cell under the pointer or the focused cell |
 | F2 / N | Start a new game                                    |
+
+## Paint
+
+| Keys          | What it does                                                    |
+| ------------- | --------------------------------------------------------------- |
+| Arrows, Space | Move the cursor on the canvas (Shift: four cells); Space paints |
+| P / F / E     | Pencil, fill or eraser                                          |
+| [ / ]         | Previous or next colour                                         |
+| Ctrl+Z        | Undo the last stroke, fill or clear                             |

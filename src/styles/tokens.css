@@ -214,6 +214,25 @@
   --led-ghost: color-mix(in srgb, var(--led-fg) 14%, transparent);
   --face-fill: #ffd23f;
   --face-ink: #281a47;
+
+  /* Paint: the 16-colour palette, the same in both themes so a saved
+     drawing looks the same whichever theme drew it. --paint-0 is the paper. */
+  --paint-0: #faf6ff;
+  --paint-1: #0a0618;
+  --paint-2: #4a3d6b;
+  --paint-3: #a89bc8;
+  --paint-4: #e83fb0;
+  --paint-5: #ff8fe0;
+  --paint-6: #8f1d8a;
+  --paint-7: #d42e6b;
+  --paint-8: #ff8a3d;
+  --paint-9: #ffd23f;
+  --paint-10: #3cff9c;
+  --paint-11: #12a77f;
+  --paint-12: #7af0f0;
+  --paint-13: #1fb6d6;
+  --paint-14: #2348c9;
+  --paint-15: #6b3fd4;
 }
 
 @media (max-width: 768px) {

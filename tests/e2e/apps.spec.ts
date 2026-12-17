@@ -249,12 +249,43 @@ test.describe("contact", () => {
   });
 });
 
+test.describe("paint", () => {
+  // The canvas pixel at the cursor, as RGB.
+  const pixel = (win: Locator, x: number, y: number) =>
+    win.locator("canvas").evaluate(
+      (el: HTMLCanvasElement, [px, py]) => {
+        const [r, g, b] = el.getContext("2d")!.getImageData(px!, py!, 1, 1).data;
+        return [r, g, b];
+      },
+      [x, y],
+    );
+
+  test("draws, undoes and saves from the keyboard", async ({ page }) => {
+    const win = await openApp(page, "paint");
+    const canvas = win.getByLabel(/^Canvas/);
+    const paper = await pixel(win, 17, 16);
+
+    // The cursor starts in the middle; one step right, then paint.
+    await canvas.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Space");
+    await expect.poll(() => pixel(win, 17, 16)).not.toEqual(paper);
+
+    await page.keyboard.press("Control+z");
+    await expect.poll(() => pixel(win, 17, 16)).toEqual(paper);
+
+    const download = page.waitForEvent("download");
+    await win.getByRole("button", { name: "Save PNG" }).click();
+    expect((await download).suggestedFilename()).toBe("drawing.png");
+  });
+});
+
 test.describe("static apps", () => {});
 
 for (const theme of ["light", "dark"]) {
   test(`every app window passes axe, contrast included (${theme})`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium-desktop", "one engine is enough for the audit");
-    // Seven windows, each opened, settled and scanned: over the default 30 s on a busy run.
+    // Eight windows, each opened, settled and scanned: over the default 30 s on a busy run.
     test.slow();
     // beforeEach already seeded storage, so set the theme there and reload.
     await page.evaluate((value) => {
@@ -264,7 +295,7 @@ for (const theme of ["light", "dark"]) {
     }, theme);
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    for (const id of ["about", "projects", "terminal", "skills", "contact", "minigame", "settings"]) {
+    for (const id of ["about", "projects", "terminal", "skills", "contact", "minigame", "paint", "settings"]) {
       const win = await openApp(page, id);
       // A window fades in over the wallpaper; measure contrast once it is opaque.
       await expect.poll(() => win.evaluate((el) => el.getAnimations().length)).toBe(0);
