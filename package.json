@@ -75,7 +75,7 @@
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-svelte": "^3.24.1",
     "globals": "^15.15.0",
-    "happy-dom": "^15.11.7",
+    "happy-dom": "^21.0.4",
     "knip": "^5.88.1",
     "lefthook": "^1.13.6",
     "markdownlint-cli2": "^0.16.0",
