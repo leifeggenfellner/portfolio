@@ -37,13 +37,18 @@ export const ICONS = {
     width: 24,
     height: 24,
   },
-  "pixelarticons:edit": {
-    body: '<path fill="currentColor" d="M18 2h-2v2h-2v2h-2v2h-2v2H8v2H6v2H4v2H2v6h6v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2V8h2V6h-2V4h-2zm0 8h-2v2h-2v2h-2v2h-2v2H8v-2H6v-2h2v-2h2v-2h2V8h2V6h2v2h2zM6 16H4v4h4v-2H6z"/>',
+  "pixelarticons:pencil": {
+    body: '<path fill="currentColor" d="M4 16h2v2h2v2h2v2H2v-8h2zm8 4h-2v-2h2zm2-2h-2v-2h2zm-4-2H8v-2h2zm6 0h-2v-2h2zM6 14H4v-2h2zm6 0h-2v-2h2zm6 0h-2v-2h2zM8 12H6v-2h2zm6 0h-2v-2h2zm6 0h-2v-2h2zm-10-2H8V8h2zm8 0h-2V8h2zm4 0h-2V8h2zM12 8h-2V6h2zm4 0h-2V6h2zm4 0h-2V6h2zm-6-2h-2V4h2zm4 0h-2V4h2zm-2-2h-2V2h2z"/>',
     width: 24,
     height: 24,
   },
   "pixelarticons:paint-bucket": {
     body: '<path fill="currentColor" d="M8 3h8v2H8zm0 2H6v4H4v12h16V9h-2V5h-2v4H8zm8 6h2v8H6v-8h2v6h2v-4h2v2h2v-2h2z"/>',
+    width: 24,
+    height: 24,
+  },
+  "pixelarticons:eraser": {
+    body: '<path fill="currentColor" d="M15 18h6v2H7v-2h6v-2h2zm-8 0H5v-2h2zm-2-2H3v-2h2zm12 0h-2v-2h2zM7 14H5v-2h2zm8 0h-2v-2h2zm4 0h-2v-2h2zM9 12H7v-2h2zm4 0h-2v-2h2zm8 0h-2v-2h2zm-10-2H9V8h2zm8 0h-2V8h2zm-6-2h-2V6h2zm4 0h-2V6h2zm-2-2h-2V4h2z"/>',
     width: 24,
     height: 24,
   },
@@ -74,11 +79,6 @@ export const ICONS = {
   },
   "ui:minimize": {
     body: '<path fill="currentColor" d="M5 17h14v2H5z"/>',
-    width: 24,
-    height: 24,
-  },
-  "ui:eraser": {
-    body: '<path fill="currentColor" d="M4 6h16v2H4zm0 8h16v2H4zM4 8h6v6H4zm14 0h2v6h-2zM2 18h20v2H2z"/>',
     width: 24,
     height: 24,
   },
