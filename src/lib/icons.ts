@@ -23,7 +23,7 @@ export const ICONS = {
     height: 24,
   },
   "pixelarticons:layout": {
-    body: '<path fill="currentColor" d="M2 5h20v14H2zm2 2v4h16V7zm16 6H10v4h10zM8 17v-4H4v4z"/>',
+    body: '<path fill="currentColor" d="M20 20H4v-2h4v-8H4v8H2V6h2v2h16V6h2v12h-2v-8H10v8h10zm0-14H4V4h16z"/>',
     width: 24,
     height: 24,
   },
