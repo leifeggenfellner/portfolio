@@ -109,6 +109,30 @@ export const SHORTCUTS = {
     description: "Start a new game",
     where: "Minesweeper",
   },
+  paintCursor: {
+    keys: ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "],
+    label: "Arrows, Space",
+    description: "Move the cursor on the canvas (Shift: four cells); Space paints",
+    where: "Paint",
+  },
+  paintTools: {
+    keys: ["P", "F", "E"],
+    label: "P / F / E",
+    description: "Pencil, fill or eraser",
+    where: "Paint",
+  },
+  paintColor: {
+    keys: ["[", "]"],
+    label: "[ / ]",
+    description: "Previous or next colour",
+    where: "Paint",
+  },
+  paintUndo: {
+    keys: ["Mod+Z"],
+    label: "Ctrl+Z",
+    description: "Undo the last stroke, fill or clear",
+    where: "Paint",
+  },
 } as const satisfies Record<string, Shortcut>;
 
 export type ShortcutId = keyof typeof SHORTCUTS;

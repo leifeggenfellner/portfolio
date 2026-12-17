@@ -4,7 +4,7 @@
 
 What the site is made of, from the code that defines it.
 
-## Apps (7)
+## Apps (8)
 
 One folder each in `src/apps/`, in desktop order.
 
@@ -16,6 +16,7 @@ One folder each in `src/apps/`, in desktop order.
 | Skills Matrix    | `skills`   | `/skills/`                 |
 | Contact          | `contact`  | `/contact/`                |
 | Minesweeper      | `minigame` | `/minesweeper/`            |
+| Paint            | `paint`    | `/paint/`                  |
 | Settings         | `settings` | `/settings/`               |
 
 ## Pages
@@ -29,6 +30,7 @@ Every page is server-rendered; app pages are the desktop with that window open.
 - `/skills/` — Skills Matrix
 - `/contact/` — Contact
 - `/minesweeper/` — Minesweeper
+- `/paint/` — Paint
 - `/settings/` — Settings
 - `/projects/a-star/` — Projects, at that project
 - `/projects/advent-of-code/` — Projects, at that project

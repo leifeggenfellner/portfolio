@@ -4,7 +4,7 @@ import type { AppManifest } from "@lib/app-shell";
 export default {
   route: "/settings/",
   id: "settings",
-  order: 6,
+  order: 7,
   title: "Settings",
   description: "Settings for the RETRO//OS desktop: theme, CRT effect, grid speed, icons, cursors and the screensaver.",
   icon,

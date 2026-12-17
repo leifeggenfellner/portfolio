@@ -1,7 +1,16 @@
 import { expect, test } from "@playwright/test";
 import { openApp, openDesktop } from "./helpers";
 
-const APPS = ["Me.txt — Notepad", "Projects", "Terminal", "Skills Matrix", "Contact", "Minesweeper", "Settings"];
+const APPS = [
+  "Me.txt — Notepad",
+  "Projects",
+  "Terminal",
+  "Skills Matrix",
+  "Contact",
+  "Minesweeper",
+  "Paint",
+  "Settings",
+];
 
 // From page load, with the keyboard only: reach every app's icon, open it,
 // land inside its window, hear it announced, close it and come back.
