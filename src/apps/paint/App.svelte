@@ -281,6 +281,8 @@
   </div>
 
   <div class="bevel-in relative mx-auto aspect-square w-[min(24rem,100%)] shrink-0">
+    <!-- The canvas's focus ring sits outside the frame (offset 4): the shared
+         ring is drawn inside, over the drawing, and vanished on paper in dark. -->
     <canvas
       bind:this={canvas}
       width={SIZE}
@@ -288,7 +290,7 @@
       tabindex="0"
       aria-label="Canvas, {SIZE} by {SIZE}"
       aria-describedby="paint-help"
-      class="pixelated focus-ring block size-full cursor-crosshair touch-none"
+      class="pixelated focus-ring block size-full cursor-crosshair touch-none focus-visible:outline-offset-4"
       onpointerdown={pointerDown}
       onpointermove={pointerMove}
       onpointerup={pointerUp}
