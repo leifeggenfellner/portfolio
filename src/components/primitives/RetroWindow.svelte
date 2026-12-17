@@ -293,7 +293,7 @@
         aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
         onpointerdown={startResize}
         onkeydown={resizeByKey}
-        class="absolute right-0 bottom-0 h-4 w-4 cursor-nwse-resize border-0 bg-transparent p-0 bg-[repeating-linear-gradient(135deg,var(--bevel-shadow)_0_1px,transparent_1px_3px)]"
+        class="absolute right-0 bottom-0 h-4 w-4 cursor-nwse-resize border-0 bg-transparent bg-[repeating-linear-gradient(135deg,var(--bevel-shadow)_0_1px,transparent_1px_3px)] p-0"
       ></button>
     {/if}
   </div>

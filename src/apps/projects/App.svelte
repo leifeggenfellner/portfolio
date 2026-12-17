@@ -12,9 +12,7 @@
   type Folder = "root" | "projects";
   type Place = { folder: Folder } | { project: string };
   type Entry = { id: string; name: string; icon: string } & (
-    | { kind: "folder"; folder: Folder }
-    | { kind: "project"; slug: string }
-    | { kind: "app"; appId: string }
+    { kind: "folder"; folder: Folder } | { kind: "project"; slug: string } | { kind: "app"; appId: string }
   );
 
   // Desktop apps that appear as files at the root of C:.
@@ -154,7 +152,7 @@
     <div bind:this={content} class="retro-scroll min-h-0 overflow-auto">
       {#if project}
         <article class="flex flex-col">
-          <header class="flex items-end gap-3 title-bar title-bar-diagonal px-4 pt-8 pb-3">
+          <header class="title-bar title-bar-diagonal flex items-end gap-3 px-4 pt-8 pb-3">
             <img src={diskIcon} alt="" width="48" height="48" class="pixelated" />
             <div class="min-w-0">
               <h2 class="font-chrome text-24 leading-none">{project.name}</h2>

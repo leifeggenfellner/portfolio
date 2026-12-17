@@ -149,7 +149,7 @@ const CURSORS = {
 function svg(grid) {
   const byColor = {};
   grid.forEach((row, y) => {
-    for (let x = 0; x < row.length; ) {
+    for (let x = 0; x < row.length;) {
       const char = row[x];
       let end = x;
       while (row[end] === char) end += 1;

@@ -32,7 +32,7 @@
   bind:this={screen}
   role="alert"
   aria-labelledby="crash-title"
-  class="bg-crash-bg text-crash-fg font-mono text-18 flex h-full min-h-0 flex-col gap-4 overflow-y-auto p-5 leading-tight [--focus-ring-color:var(--crash-fg)]"
+  class="bg-crash-bg text-crash-fg text-18 flex h-full min-h-0 flex-col gap-4 overflow-y-auto p-5 font-mono leading-tight [--focus-ring-color:var(--crash-fg)]"
 >
   <h2 id="crash-title" class="bg-crash-fg text-crash-bg self-center px-2">{title}</h2>
   <p>A fatal exception <strong>{errorName}</strong> has occurred in this app.</p>

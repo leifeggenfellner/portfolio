@@ -111,7 +111,7 @@
 >
   <div
     aria-hidden="true"
-    class="font-chrome text-18 flex w-8 shrink-0 rotate-180 items-center justify-start title-bar title-bar-down px-1 py-3 leading-none tracking-[0.12em] [writing-mode:vertical-rl]"
+    class="font-chrome text-18 title-bar title-bar-down flex w-8 shrink-0 rotate-180 items-center justify-start px-1 py-3 leading-none tracking-[0.12em] [writing-mode:vertical-rl]"
   >
     RETRO//OS
   </div>

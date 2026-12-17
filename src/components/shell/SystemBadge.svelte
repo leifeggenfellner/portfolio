@@ -15,6 +15,6 @@
   <p class="font-chrome text-[28px] leading-none tracking-[0.02em]">
     RETRO<span class="text-cyan">//OS</span>
   </p>
-  <p class="font-mono mt-1 text-[13px] opacity-80">v{APP_VERSION} · {settings.current.theme.toUpperCase()}</p>
+  <p class="mt-1 font-mono text-[13px] opacity-80">v{APP_VERSION} · {settings.current.theme.toUpperCase()}</p>
   <p class="font-mono text-[12px] opacity-70">build {BUILD_DATE}</p>
 </aside>
