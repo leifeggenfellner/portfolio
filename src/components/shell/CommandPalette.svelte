@@ -115,7 +115,7 @@
         autocomplete="off"
         spellcheck="false"
         placeholder="Type to search…"
-        class="bevel-in-thin bg-surface-3 text-text text-15 focus-ring w-full px-2 py-1.5 placeholder:text-text-dim"
+        class="bevel-in-thin bg-surface-3 text-text text-15 focus-ring placeholder:text-text-dim w-full px-2 py-1.5"
         onkeydown={handleKeydown}
       />
       <ul

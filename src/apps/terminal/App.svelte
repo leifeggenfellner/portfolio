@@ -255,7 +255,7 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
-  class="bg-terminal-bg text-terminal-fg font-mono text-18 relative flex h-full min-h-0 cursor-text flex-col leading-tight [text-shadow:0_0_6px_var(--terminal-glow)] selection:bg-terminal-fg selection:text-terminal-bg"
+  class="bg-terminal-bg text-terminal-fg text-18 selection:bg-terminal-fg selection:text-terminal-bg relative flex h-full min-h-0 cursor-text flex-col font-mono leading-tight [text-shadow:0_0_6px_var(--terminal-glow)]"
   onclick={focusInput}
 >
   <div bind:this={scroller} class="retro-scroll min-h-0 flex-1 overflow-y-auto px-3 pt-2 pb-1">
