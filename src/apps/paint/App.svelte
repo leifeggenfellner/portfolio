@@ -38,9 +38,9 @@
 
   type Tool = "pencil" | "fill" | "eraser";
   const TOOLS: { id: Tool; label: string; key: string; icon: IconName }[] = [
-    { id: "pencil", label: "Pencil", key: "P", icon: "pixelarticons:edit" },
+    { id: "pencil", label: "Pencil", key: "P", icon: "pixelarticons:pencil" },
     { id: "fill", label: "Fill", key: "F", icon: "pixelarticons:paint-bucket" },
-    { id: "eraser", label: "Eraser", key: "E", icon: "ui:eraser" },
+    { id: "eraser", label: "Eraser", key: "E", icon: "pixelarticons:eraser" },
   ];
 
   // The grid is edited in place and redrawn by hand; `version` tells the canvas when.

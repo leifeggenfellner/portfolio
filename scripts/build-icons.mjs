@@ -14,8 +14,9 @@ const ICONS = [
   "pixelarticons:layout",
   "pixelarticons:info-box",
   "pixelarticons:search",
-  "pixelarticons:edit",
+  "pixelarticons:pencil",
   "pixelarticons:paint-bucket",
+  "pixelarticons:eraser",
   "pixelarticons:undo",
   "pixelarticons:trash",
   "pixelarticons:download",
@@ -27,12 +28,6 @@ const ICONS = [
 const CUSTOM = {
   // A period "_" minimise: the line sits at the bottom, not the middle.
   "ui:minimize": { body: '<path fill="currentColor" d="M5 17h14v2H5z"/>', width: 24, height: 24 },
-  // An eraser block over the line it rubs out: solid cap on the left, open body on the right.
-  "ui:eraser": {
-    body: '<path fill="currentColor" d="M4 6h16v2H4zm0 8h16v2H4zM4 8h6v6H4zm14 0h2v6h-2zM2 18h20v2H2z"/>',
-    width: 24,
-    height: 24,
-  },
 };
 
 const OUT = "src/lib/icons.ts";
